@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COMMON GROUND | Geography Game</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f7f5ed;
+  color: #172b35;
+}
+header {
+  padding: 22px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #dddcd3;
+}
+.logo { font-size: 21px; font-weight: 900; letter-spacing: 2px; }
+.logo span { color: #56866b; }
+.tag { font-size: 12px; color: #66736c; }
+main { max-width: 720px; margin: 45px auto; padding: 0 20px; }
+.intro { text-align: center; margin-bottom: 30px; }
+.eyebrow {
+  color: #56866b;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+h1 { font-size: clamp(36px, 8vw, 56px); margin: 12px 0; }
+.subtitle { color: #66736c; line-height: 1.6; }
+.card {
+  background: white;
+  border: 1px solid #e5e3da;
+  border-radius: 18px;
+  padding: 25px;
+  margin-bottom: 18px;
+}
+.countries {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  text-align: center;
+}
+.country {
+  background: #f4f5ef;
+  padding: 18px 5px;
+  border-radius: 12px;
+}
+.flag { font-size: 38px; }
+.country strong { display: block; margin-top: 8px; }
+.label { font-size: 12px; color: #718078; margin-bottom: 12px; }
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 14px 20px;
+  background: #315d49;
+  color: white;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+}
+button:disabled { opacity: .45; cursor: not-allowed; }
+.primary { width: 100%; margin-top: 18px; }
+.secondary { background: #e8eee8; color: #315d49; }
+.timer {
+  text-align: center;
+  font-size: 32px;
+  font-weight: bold;
+  margin: 8px 0;
+}
+.timer-note { text-align: center; color: #718078; font-size: 13px; }
+input, select {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #d8dcd4;
+  border-radius: 9px;
+  font-size: 16px;
+  margin: 7px 0 12px;
+  background: white;
+  color: #172b35;
+}
+.answers { padding-left: 22px; line-height: 1.8; }
+.answer-row { margin: 8px 0; overflow-wrap: anywhere; }
+.remove {
+  background: #f4e9e5;
+  color: #8a4438;
+  padding: 5px 9px;
+  font-size: 12px;
+  margin-left: 8px;
+}
+.notice {
+  background: #f0f4ed;
+  padding: 14px;
+  border-radius: 10px;
+  color: #45634e;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.hidden { display: none; }
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #788078;
+  font-size: 12px;
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">COMMON <span>GROUND.</span></div>
+  <div class="tag">A GEOGRAPHY GAME</div>
+</header>
+<main>
+  <section class="intro">
+    <div class="eyebrow">THREE COUNTRIES. ONE WORLD OF CONNECTIONS.</div>
+    <h1>Find what they<br>have in common.</h1>
+    <p class="subtitle">Think beyond borders. Discover unexpected connections between countries.</p>
+  </section>
+  <section class="card">
+    <div class="label">YOUR COUNTRY TRIO</div>
+    <div class="countries">
+      <div class="country"><div class="flag">🇯🇵</div><strong>Japan</strong></div>
+      <div class="country"><div class="flag">🇧🇷</div><strong>Brazil</strong></div>
+      <div class="country"><div class="flag">🇵🇹</div><strong>Portugal</strong></div>
+    </div>
+    <button class="primary" id="startBtn">START PLAYING →</button>
+  </section>
+  <section class="card hidden" id="game">
+    <div class="label">TIME REMAINING</div>
+    <div class="timer" id="timer">05:00</div>
+    <div class="timer-note">Find as many similarities as you can!</div>
+    <hr style="border:0;border-top:1px solid #eee;margin:20px 0">
+    <label for="category" class="label">CHOOSE A CATEGORY</label>
+    <select id="category">
+      <option>Geography</option>
+      <option>History</option>
+      <option>Culture</option>
+      <option>Food</option>
+      <option>Nature</option>
+      <option>Sports</option>
+      <option>Other</option>
+    </select>
+    <form id="answerForm">
+      <label for="answer" class="label">YOUR SIMILARITY</label>
+      <input id="answer" placeholder="Example: All three have coastlines..." maxlength="180" required>
+      <button type="submit" class="primary">ADD ANSWER +</button>
+    </form>
+    <h3>Your connections: <span id="count">0</span></h3>
+    <ol class="answers" id="answers"></ol>
+    <button class="primary" id="finishBtn">FINISH ROUND</button>
+  </section>
+  <section class="card hidden" id="results">
+    <div class="eyebrow">ROUND COMPLETE</div>
+    <h2>Your connections</h2>
+    <div class="timer" id="score">0</div>
+    <p class="subtitle">Potential points earned! Review your answers and make sure every connection applies to all three countries.</p>
+    <div id="finalAnswers"></div>
+    <div class="notice">
+      Remember: a similarity only counts if it is true for Japan, Brazil AND Portugal.
+    </div>
+    <h3>Some connections to discover</h3>
+    <ul class="answers">
+      <li>All three countries have coastlines.</li>
+      <li>All three have competed in the men's FIFA World Cup.</li>
+      <li>All three have UNESCO World Heritage Sites.</li>
+    </ul>
+    <button class="primary" id="againBtn">PLAY AGAIN</button>
+  </section>
+</main>
+<footer>COMMON GROUND · EXPLORE THE WORLD THROUGH CONNECTIONS</footer>
+<script>
+const startBtn = document.getElementById("startBtn");
+const game = document.getElementById("game");
+const results = document.getElementById("results");
+const timerDisplay = document.getElementById("timer");
+const answerForm = document.getElementById("answerForm");
+const answerInput = document.getElementById("answer");
+const answerList = document.getElementById("answers");
+const countDisplay = document.getElementById("count");
+
+let answers = [];
+let seconds = 300;
+let interval = null;
+let playing = false;
+
+function updateTimer() {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  timerDisplay.textContent =
+    String(mins).padStart(2, "0") + ":" +
+    String(secs).padStart(2, "0");
+}
+
+function startGame() {
+  answers = [];
+  seconds = 300;
+  playing = true;
+  answerList.innerHTML = "";
+  countDisplay.textContent = "0";
+  updateTimer();
+
+  results.classList.add("hidden");
+  game.classList.remove("hidden");
+  startBtn.disabled = true;
+  answerInput.focus();
+
+  clearInterval(interval);
+  interval = setInterval(() => {
+    seconds--;
+    updateTimer();
+    if (seconds <= 0) finishGame();
+  }, 1000);
+}
+
+function renderAnswers() {
+  answerList.innerHTML = "";
+  answers.forEach((item, index) => {
+    const li = document.createElement("li");
+    li.className = "answer-row";
+    li.appendChild(document.createTextNode(item.text + " (" + item.category + ") "));
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", () => {
+      if (!playing) return;
+      answers.splice(index, 1);
+      renderAnswers();
+    });
+
+    li.appendChild(remove);
+    answerList.appendChild(li);
+  });
+  countDisplay.textContent = answers.length;
+}
+
+answerForm.addEventListener("submit", event => {
+  event.preventDefault();
+  if (!playing) return;
+
+  const text = answerInput.value.trim();
+  if (!text) return;
+
+  const duplicate = answers.some(
+    item => item.text.toLowerCase() === text.toLowerCase()
+  );
+
+  if (duplicate) {
+    alert("You've already submitted that connection!");
+    return;
+  }
+
+  answers.push({
+    text: text,
+    category: document.getElementById("category").value
+  });
+
+  answerInput.value = "";
+  renderAnswers();
+  answerInput.focus();
+});
+
+function finishGame() {
+  if (!playing) return;
+  playing = false;
+  clearInterval(interval);
+  game.classList.add("hidden");
+  results.classList.remove("hidden");
+  startBtn.disabled = false;
+
+  document.getElementById("score").textContent = answers.length;
+  const finalAnswers = document.getElementById("finalAnswers");
+  finalAnswers.innerHTML = "";
+
+  const list = document.createElement("ol");
+  answers.forEach(item => {
+    const li = document.createElement("li");
+    li.textContent = item.text + " — " + item.category;
+    list.appendChild(li);
+  });
+
+  if (answers.length === 0) {
+    finalAnswers.textContent = "No connections submitted this round.";
+  } else {
+    finalAnswers.appendChild(list);
+  }
+}
+
+startBtn.addEventListener("click", startGame);
+document.getElementById("finishBtn").addEventListener("click", finishGame);
+document.getElementById("againBtn").addEventListener("click", () => {
+  results.classList.add("hidden");
+  startGame();
+});
+</script>
+</body>
+</html>
+:::
